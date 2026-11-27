@@ -12,3 +12,6 @@ RLS on all exposed tables, ownership enforced, column grants prevent ownership/s
 
 ## Cost controls
 Hard admission cap; one search per job. `request_count` records attempted calls, timestamps approximate runtime. No measured provider billing or token costs; no AI API integrated yet. Enable provider only after pricing and source retention terms are accepted. No AI-generated or fabricated evidence.
+
+## Verified transactions
+confirmed_offers records the authenticated owner's attestation of exact product, final price, shipping and source. The database sets checked_at; no client update is granted. offer_voucher_checks records eligibility for a specific offer and asset with composite owner foreign keys. Both tables use RLS and limited grants; quotes and checks expire for calculation after 24 hours. core/verified.ts selects the strongest ordinary baseline then considers only checked offer/voucher pairs. VerifiedJourney.tsx persists data and separates self-reported achieved value. No third-party retailer verification is claimed.
