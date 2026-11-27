@@ -5,7 +5,7 @@ export type PlanGoal={id:string;query:string;requirements:string;budget:number|n
 export type PlanChoice={goalId:string;label:string;offerId:string;merchant:string;url:string;assetId:string|null;assetName:string|null;baseline:number;total:number;delta:number};
 type State={total:number;choices:PlanChoice[];mask:number};
 const fresh=(o:SavedOffer,now:number)=>Number.isFinite(Date.parse(o.checked_at))&&Date.parse(o.checked_at)<=now&&now-Date.parse(o.checked_at)<86400000&&Number.isSafeInteger(o.price)&&o.price>0&&Number.isSafeInteger(o.shipping)&&o.shipping>=0&&safeUrl(o.url);
-const eligible=(a:SavedAsset,now:number)=>Number.isFinite(Date.parse(a.expires_at))&&Date.parse(a.expires_at)>now&&Number.isSafeInteger(a.face)&&Number.isSafeInteger(a.cost)&&a.face>a.cost&&a.cost>=0&&safeUrl(a.terms_url);
+const eligible=(a:SavedAsset,now:number)=>!a.used_at&&Number.isFinite(Date.parse(a.expires_at))&&Date.parse(a.expires_at)>now&&Number.isSafeInteger(a.face)&&Number.isSafeInteger(a.cost)&&a.face>a.cost&&a.cost>=0&&safeUrl(a.terms_url);
 function solve(groups:PlanChoice[][],assetIds:string[],budget:number,allowVouchers:boolean):State{
  let states=new Map<string,State>([['0:0',{total:0,choices:[],mask:0}]]);
  for(const group of groups){const next=new Map(states);for(const st of states.values())for(const c of group){if(!allowVouchers&&c.assetId)continue;const index=c.assetId?assetIds.indexOf(c.assetId):-1;if(c.assetId&&index<0)continue;const bit=index<0?0:1<<index;if(st.mask&bit||st.total+c.total>budget)continue;const mask=st.mask|bit,total=st.total+c.total,choices=[...st.choices,c],key=mask+':'+choices.length;const old=next.get(key);if(!old||total<old.total)next.set(key,{mask,total,choices})}states=next}
