@@ -1,4 +1,5 @@
 import {safeUrl} from './value.ts';
+import {interpret,rankSource} from './intelligence.ts';
 export type Evidence={title:string;url:string;snippet:string;retrieved_at:string;provider:string;price_candidates:number[]};
 export interface SearchProvider{search(query:string):Promise<Evidence[]>}
 export function priceCandidates(s:string):number[]{const found=new Set<number>();for(const m of s.matchAll(/(?:₪\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)|(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:₪|ש[״"']?ח|ILS))/gi)){const n=Math.round(Number((m[1]||m[2]).replaceAll(',',''))*100);if(Number.isSafeInteger(n)&&n>0&&n<=100000000)found.add(n)}return [...found]}
@@ -17,6 +18,6 @@ export class TavilyProvider implements SearchProvider{
  private key:string;private request:typeof fetch;
  constructor(key:string,request:typeof fetch=fetch){this.key=key;this.request=request}
  async search(query:string):Promise<Evidence[]>{
- if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:query.slice(0,300)+' מחיר ישראל',search_depth:'basic',max_results:8,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalizeTavily(data?.results);
+ if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:interpret(query).searchQuery,search_depth:'basic',max_results:8,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalizeTavily(data?.results).sort((a,b)=>rankSource(query,b).score-rankSource(query,a).score);
  }
 }
