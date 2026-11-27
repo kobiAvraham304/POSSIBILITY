@@ -3,7 +3,7 @@ export type RadarGoal={id:string;query:string;requirements:string;budget:number|
 export type Allocation={goalId:string;label:string;assetId:string;voucher:string;merchant:string;url:string;baseline:number;net:number;delta:number};
 export function allocateVouchers(goals:RadarGoal[],offers:SavedOffer[],checks:SavedCheck[],assets:SavedAsset[],now=Date.now()){
  const active=goals.filter(g=>g.state==='active'&&Date.parse(g.expires_at)>now).slice(0,12);
- const usable=assets.filter(a=>Date.parse(a.expires_at)>now&&a.face>a.cost).slice(0,8);
+ const usable=assets.filter(a=>!a.used_at&&Date.parse(a.expires_at)>now&&a.face>a.cost).slice(0,8);
  const candidates=active.map(g=>{
   const rows=offers.filter(o=>o.intent_id===g.id&&(o.requirements||'')===(g.requirements||''));
   return usable.flatMap((a,index)=>{const r=compareVerified(g.query,rows,checks,[a],now);
