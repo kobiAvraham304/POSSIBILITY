@@ -1,2 +1,4 @@
-// Network-only: never caches authentication, personal content or API responses.
-self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',()=>{});
+// Network-only: no sensitive cache. Push payloads contain no private data.
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('push',e=>{let d={};try{d=e.data?.json()||{}}catch{}e.waitUntil(self.registration.showNotification('POSSIBILITY',{body:typeof d.body==='string'?d.body:'יש עדכון חדש באפליקציה.',icon:'/icon-192.png',badge:'/icon-192.png',tag:d.tag==='possibility-test'?'possibility-test':'possibility-update',data:{url:'/'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{for(const c of clients){if(new URL(c.url).origin===self.location.origin){await c.focus();return}}return self.clients.openWindow('/')}))});
