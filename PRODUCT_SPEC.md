@@ -11,3 +11,6 @@ The system distinguishes search snippets (unconfirmed), user-attested offers and
 
 ## Validation hypothesis
 For a completed journey, compare the best ordinary offer for the same model and terms including shipping with the best eligible single-voucher combination. Track count of genuine positive deltas, subsequent redemption, time spent, research cost and false positive rate. The baseline covers confirmed offers entered by the user, not the whole market. Never equate potential savings with actual realized savings. Goal: evaluate 20 real purchases with opt-in users before extending to other domains.
+
+## Release 0.3 — verified purchase journey
+The independent initial product remains limited to planned purchases and personal vouchers. The free-text parser and evidence ranking are deterministic, not an AI model. FOUND is a sourced discovery; BETTER is a comparison of offers attested by the user; UNLOCKED requires an explicit transaction-specific voucher check; ACHIEVED is a separately self-reported outcome. Unverified search hints never count as achieved savings. Use warm paper, ink and restrained cobalt instead of the previous purple palette. No new domain until the purchase journey is validated.
