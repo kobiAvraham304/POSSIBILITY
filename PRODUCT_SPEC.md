@@ -14,3 +14,6 @@ For a completed journey, compare the best ordinary offer for the same model and 
 
 ## Release 0.3 — verified purchase journey
 The independent initial product remains limited to planned purchases and personal vouchers. The free-text parser and evidence ranking are deterministic, not an AI model. FOUND is a sourced discovery; BETTER is a comparison of offers attested by the user; UNLOCKED requires an explicit transaction-specific voucher check; ACHIEVED is a separately self-reported outcome. Unverified search hints never count as achieved savings. Use warm paper, ink and restrained cobalt instead of the previous purple palette. No new domain until the purchase journey is validated.
+
+## 0.5 differentiating journey
+Radar tracks explicit price targets, alerts on source-checked matches, and allocates confirmed vouchers across multiple planned purchases to maximize incremental total value instead of independently recommending the same voucher for every purchase. What If shows the real target gap. This is a bounded deterministic optimization, not a claim of novel AI or market-wide verification. Use confirmed plans, no purchases without consent.
