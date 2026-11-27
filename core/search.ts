@@ -5,3 +5,17 @@ export function priceCandidates(s:string):number[]{const found=new Set<number>()
 export const clean=(s:unknown)=>typeof s==='string'?s.replace(/<[^>]*>/g,'').slice(0,1600):'';
 export function normalize(results:unknown,now=new Date().toISOString()):Evidence[]{if(!Array.isArray(results))return [];const map=new Map<string,Evidence>();for(const item of results){if(!item||typeof item.url!=='string'||!safeUrl(item.url))continue;const snippet=clean(item.description);map.set(item.url,{url:item.url,title:clean(item.title),snippet,retrieved_at:now,provider:'brave',price_candidates:priceCandidates(snippet)});}return [...map.values()].slice(0,10)}
 export class BraveProvider implements SearchProvider{private key:string;private request:typeof fetch;constructor(key:string,request:typeof fetch=fetch){this.key=key;this.request=request}async search(query:string){if(!this.key)throw new Error('provider_unconfigured');const url=new URL('https://api.search.brave.com/res/v1/web/search');url.searchParams.set('q',query.slice(0,300)+' מחיר ישראל');url.searchParams.set('count','10');const r=await this.request(url,{headers:{Accept:'application/json','X-Subscription-Token':this.key},signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalize(data?.web?.results)}}
+
+// Tavily basic search: one credit, no auto-upgrade, no full-page copies.
+export function normalizeTavily(results:unknown,now=new Date().toISOString()):Evidence[]{
+ if(!Array.isArray(results))throw new Error('provider_invalid_response');
+ const map=new Map<string,Evidence>();
+ for(const item of results){if(!item||typeof item.url!=='string'||!safeUrl(item.url))continue;const content=clean(item.content);map.set(item.url,{url:item.url,title:clean(item.title).slice(0,250),snippet:content.slice(0,120),retrieved_at:now,provider:'tavily',price_candidates:priceCandidates(content)});}
+ return [...map.values()].slice(0,10);
+}
+export class TavilyProvider implements SearchProvider{
+ constructor(private key:string,private request:typeof fetch=fetch){}
+ async search(query:string):Promise<Evidence[]>{
+ if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:query.slice(0,300)+' מחיר ישראל',search_depth:'basic',max_results:8,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalizeTavily(data?.results);
+ }
+}
