@@ -6,3 +6,6 @@
 - User approves the external product query and watch separately; no automatic sharing of personal assets with search provider. Query immutable after creation to avoid mixing evidence; recreate to change model. Budget, watch and consent can be edited via schema (budget editing UI pending).
 - Netlify scheduled function is the single scheduler. No existing scheduled task changed.
 - No fake data; all test fixtures use example.test and are not shipped into UI.
+
+## Release 0.3 decisions
+Reuse the isolated infrastructure created for this brief; no duplicate projects, no unrelated system changes. Replace the purple interface with warm editorial paper/ink/cobalt. Favor verified, persistent offers over unverified snippet-price predictions. Eligibility is per transaction rather than per voucher globally. User-attested evidence is distinct from independently verified retailer terms. AI API and paid tools remain disabled pending approval and credentials.
