@@ -1,11 +1,12 @@
-import * as webpush from 'web-push';
+import webpush from 'web-push';
+import {createECDH} from 'node:crypto';
 import {db} from './db.ts';
 import {allowedPushEndpoint} from '../../core/push-policy.ts';
 type Client=ReturnType<typeof db>;
 type Sub={endpoint:string;p256dh:string;auth_key:string};
 export async function pushKeys(client:Client,create=false){
- const current=await client.from('push_config').select('public_key,private_key').eq('id',1).maybeSingle();if(current.error)throw Error('push_config_read');if(current.data)return current.data;if(!create)return null;
- const k=webpush.generateVAPIDKeys();const saved=await client.from('push_config').upsert({id:1,public_key:k.publicKey,private_key:k.privateKey},{onConflict:'id',ignoreDuplicates:true});if(saved.error)throw Error('push_config_write');
+ const current=await client.from('push_config').select('public_key,private_key').eq('id',1).maybeSingle();if(current.error){console.error('push_config_read',current.error.code);throw Error('push_config_read')}if(current.data)return current.data;if(!create)return null;
+ const ecdh=createECDH('prime256v1');ecdh.generateKeys();const k={publicKey:ecdh.getPublicKey().toString('base64url'),privateKey:ecdh.getPrivateKey().toString('base64url')};const saved=await client.from('push_config').upsert({id:1,public_key:k.publicKey,private_key:k.privateKey},{onConflict:'id',ignoreDuplicates:true});if(saved.error){console.error('push_config_write',saved.error.code);throw Error('push_config_write')}
  const r=await client.from('push_config').select('public_key,private_key').eq('id',1).single();if(r.error||!r.data)throw Error('push_config_read');return r.data;
 }
 export async function sendPush(client:Client,sub:Sub,test=false){
