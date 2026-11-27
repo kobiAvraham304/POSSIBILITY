@@ -6,6 +6,7 @@ export default async function(req:Request){
  if(req.method==='GET'){const k=await pushKeys(client,true);return json({publicKey:k?.public_key})}
  if(req.method!=='POST')return json({error:'method'},405);
  const raw=await req.text();if(raw.length>5000)return json({error:'invalid_input'},400);const body=JSON.parse(raw);if(!allowedPushEndpoint(body.endpoint))return json({error:'invalid_endpoint'},400);
+ if(body.action==='status'){const r=await client.from('push_subscriptions').select('id').eq('user_id',user.id).eq('endpoint',body.endpoint).maybeSingle();return r.error?json({error:'subscription_read'},503):json({registered:!!r.data})}
  if(body.action==='unsubscribe'){const r=await client.from('push_subscriptions').delete().eq('user_id',user.id).eq('endpoint',body.endpoint);return r.error?json({error:'unsubscribe_failed'},503):json({ok:true})}
  if(body.action==='test'){
  const cutoff=new Date(Date.now()-60000).toISOString();const r=await client.from('push_subscriptions').update({last_test_at:new Date().toISOString()}).eq('user_id',user.id).eq('endpoint',body.endpoint).or('last_test_at.is.null,last_test_at.lt.'+cutoff).select('id,endpoint,p256dh,auth_key').maybeSingle();if(r.error||!r.data)return json({error:'test_rate_limit_or_missing'},429);
@@ -16,5 +17,5 @@ export default async function(req:Request){
  if(old.data){if(old.data.user_id!==user.id)return json({error:'device_already_registered'},409);const r=await client.from('push_subscriptions').update({p256dh:body.p256dh,auth_key:body.auth}).eq('id',old.data.id).eq('user_id',user.id);return r.error?json({error:'subscription_write'},503):json({ok:true})}
  const count=await client.from('push_subscriptions').select('id',{head:true,count:'exact'}).eq('user_id',user.id);if(count.error||Number(count.count)>=5)return json({error:'device_limit'},429);
  const saved=await client.from('push_subscriptions').insert({user_id:user.id,endpoint:body.endpoint,p256dh:body.p256dh,auth_key:body.auth});return saved.error?json({error:'subscription_write'},503):json({ok:true});
- }catch{return json({error:'push_unavailable'},503)}
+ }catch(e){const code=e instanceof Error&&/^push_config_(read|write)$/.test(e.message)?e.message:'push_unavailable';console.error(code);return json({error:code},503)}
 }
