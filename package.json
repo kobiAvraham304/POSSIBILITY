@@ -1,1 +1,29 @@
-{"name":"possibility-app","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"node --experimental-strip-types --test tests/*.test.ts"},"dependencies":{"@supabase/supabase-js":"2.49.4","motion":"12.6.3","react":"19.0.0","react-dom":"19.0.0"},"devDependencies":{"@types/react":"19.0.12","@types/react-dom":"19.0.4","@types/node":"22.13.10","typescript":"5.8.2","vite":"6.2.3","@vitejs/plugin-react":"4.3.4","@netlify/functions":"3.0.4"},"engines":{"node":">=22"}}
+{
+  "name": "possibility-app",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.49.4",
+    "motion": "12.6.3",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.12",
+    "@types/react-dom": "19.0.4",
+    "@types/node": "22.13.10",
+    "typescript": "5.8.2",
+    "vite": "6.2.3",
+    "@vitejs/plugin-react": "4.3.4",
+    "@netlify/functions": "3.0.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
