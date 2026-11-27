@@ -16,30 +16,30 @@ export function inspectSource(query:string,requirements:string,budget:number|nul
  if(!retailer(source.url))return reject('לא זוהה דף של קמעונאי מוכר');
  if(typeof raw!=='string'||raw.trim().length<30)return reject('תוכן דף המקור לא התקבל');
  const page=raw.slice(0,60000).replace(/\r/g,'');const title=source.title;
- const fit=rankSource(query,{title,snippet:'',url:source.url});if(fit.level!=='strong'||fit.missing.length)return reject('הדגם המדויק אינו מופיע בכותרת');
+ const fit=rankSource(query,{title,snippet:'',url:''});if(fit.level!=='strong'||fit.missing.length)return reject('הדגם המדויק אינו מופיע בכותרת');
  const wanted=interpret(query).specs;
  
  // Reject common conflicting variants rather than trusting partial token overlap.
  if(wanted.includes('pro')&&!wanted.includes('max')&&/(?:pro\s*max|פרו\s*מקס)/i.test(title))return reject('דגם שונה');
  if(!wanted.includes('ultra')&&/ultra|אולטרה/i.test(title)&&/galaxy|גלקסי/i.test(title))return reject('דגם שונה');
- const lines=page.split('\n').map(l=>l.replace(/^[#>*\s]+/,'').replace(/[*_]/g,'').trim()).filter(Boolean);
+ const lines=page.split('\n').map(l=>l.replace(/^[#>*\s]+/,'').replace(/[*_]/g,'').trim()).filter(Boolean);const fields=[...lines];for(let n=0;n<lines.length-1;n++){if(/^(?:מחיר(?: סופי| המוצר)?|price|משלוח(?: עד הבית)?|דמי משלוח|זמינות|סטטוס)\s*[:：]?$/i.test(lines[n])&&lines[n+1].length<90)fields.push(lines[n].replace(/[:：]$/,'')+': '+lines[n+1])}
  const negative=/אזל מהמלאי|לא במלאי|אינו במלאי|לא זמין|out of stock|sold out|משומש|מחודש|refurbished|מתצוגה|מוצר תצוגה/i;
  if(negative.test(title)||lines.some(l=>l.length<160&&/^(?:סטטוס\s*[:：]?\s*)?(?:אזל מהמלאי|לא במלאי|לא זמין|out of stock|sold out)/i.test(l)))return reject('אין מלאי או שהמוצר אינו חדש');
- const stock=lines.find(l=>l.length<=120&&/^(?:זמינות\s*[:：]?\s*|סטטוס\s*[:：]?\s*)?(?:במלאי|זמין במלאי|in stock)(?:\s|$|[.!])/i.test(l)&&!negative.test(l));
- if(!stock)return reject('לא נמצא אישור מלאי מפורש');
+ const stock=fields.find(l=>l.length<=120&&/^(?:זמינות\s*[:：]?\s*|סטטוס\s*[:：]?\s*)?(?:במלאי|זמין במלאי|קיים במלאי|in stock)(?:\s|$|[.!])/i.test(l)&&!negative.test(l));
+ 
  if(!lines.some(l=>l.length<220&&rankSource(query,{title:l,snippet:'',url:''}).level==='strong'))return reject('לא נמצא דגם תואם בתוכן העמוד');
  if(/(?:כל המוצרים|קטגוריית מוצרים|תוצאות חיפוש|search results)/i.test(title))return reject('לא מדובר בהצעת מוצר יחידה');
  const matches:number[]=[];const proof:string[]=[];
  const re=new RegExp('^(?:מחיר(?: סופי| המוצר| כולל מע[״"\u0027]?מ)?|price)\\s*[:：]?\\s*'+number+'\\s*'+currency+'\\s*$','i');
  const re2=new RegExp('^(?:מחיר(?: סופי| המוצר)?|price)\\s*[:：]?\\s*'+currency+'\\s*'+number+'\\s*$','i');
- for(const line of lines){const l=line.replace(/[*_]/g,'').trim();if(l.length>100||/תשלומ|לחודש|מקדמה|חיסכון|אילת|לפני|החל מ|הנחה|deposit|monthly/i.test(l))continue;const m=l.match(re)||l.match(re2);if(m){const price=asMoney(m);if(price>0&&price<=100000000){matches.push(price);proof.push(l.slice(0,100))}}}
+ for(const line of fields){const l=line.replace(/[*_]/g,'').trim();if(l.length>100||/תשלומ|לחודש|מקדמה|חיסכון|אילת|לפני|החל מ|הנחה|deposit|monthly/i.test(l))continue;const m=l.match(re)||l.match(re2);if(m){const price=asMoney(m);if(price>0&&price<=100000000){matches.push(price);proof.push(l.slice(0,100))}}}
  const unique=[...new Set(matches)];if(unique.length!==1)return reject('לא נמצא מחיר מוצר יחיד ומפורש');
  const price=unique[0];result.price=price;
- const ship=lines.find(l=>l.length<100&&/^(?:משלוח(?: עד הבית)?\s*(?:חינם|ללא עלות)|free shipping)\s*[.!]?$/i.test(l.replace(/[*_]/g,'').trim()));
+ const ship=fields.find(l=>l.length<100&&/^(?:משלוח(?: עד הבית)?\s*[:：]?\s*(?:חינם|ללא עלות)|free shipping)\s*[.!]?$/i.test(l.replace(/[*_]/g,'').trim()));
  const shipRe=new RegExp('^(?:משלוח(?: עד הבית)?|דמי משלוח)\\s*[:：]?\\s*'+number+'\\s*'+currency+'\\s*$','i');
- const shippingValues=[...new Set(lines.map(l=>l.replace(/[*_]/g,'').trim().match(shipRe)).filter((m):m is RegExpMatchArray=>!!m).map(asMoney))];
+ const shippingValues=[...new Set(fields.map(l=>l.replace(/[*_]/g,'').trim().match(shipRe)).filter((m):m is RegExpMatchArray=>!!m).map(asMoney))];
  if((!ship&&shippingValues.length!==1)||(ship&&shippingValues.some(n=>n!==0)))return reject('עלות משלוח אינה ברורה');
- const shipping=ship?0:shippingValues[0];const total=price+shipping;result.shipping=shipping;result.total=total;
+ const shipping=ship?0:shippingValues[0];const total=price+shipping;result.shipping=shipping;result.total=total;if(!stock)return reject('לא נמצא אישור מלאי מפורש');
 
  const reqProof:string[]=[];if(requirementsList(requirements).length>8)return reject('יותר מדי תנאים לבדיקה אוטומטית');
  for(const req of requirementsList(requirements)){
@@ -48,7 +48,7 @@ export function inspectSource(query:string,requirements:string,budget:number|nul
   if(!line)return reject('תנאי שלא נמצא במפורש: '+req);
   reqProof.push(line.slice(0,100));
  }
- result.conditions_passed=true;result.reason='דגם, מלאי, מחיר, משלוח ותנאים נמצאו בתוכן המקור';result.proof=[...new Set([proof[0],stock.slice(0,100),ship?.slice(0,100)||lines.find(l=>shipRe.test(l))?.slice(0,100)||'',...reqProof])].slice(0,10);
+ result.conditions_passed=true;result.reason='דגם, מלאי, מחיר, משלוח ותנאים נמצאו בתוכן המקור';result.proof=[...new Set([proof[0],stock.slice(0,100),ship?.slice(0,100)||fields.find(l=>shipRe.test(l))?.slice(0,100)||'',...reqProof])].slice(0,10);
  if(budget!==null&&total>budget){result.reason='חורג מהתקציב כולל משלוח';return result;}result.status='matched';return result;
 }
 export function bestInspected<T extends {url:string;inspection?:Inspection|null}>(rows:T[],requirements:string,budget:number|null,now=Date.now()){
