@@ -17,3 +17,6 @@ The independent initial product remains limited to planned purchases and persona
 
 ## 0.5 differentiating journey
 Radar tracks explicit price targets, alerts on source-checked matches, and allocates confirmed vouchers across multiple planned purchases to maximize incremental total value instead of independently recommending the same voucher for every purchase. What If shows the real target gap. This is a bounded deterministic optimization, not a claim of novel AI or market-wide verification. Use confirmed plans, no purchases without consent.
+
+## 0.8 differentiation hypothesis
+Possibility Plan operates across multiple goals and finite personal resources, maximizing number of chosen goals under a shared economic budget, then minimizing spend. A counterfactual ordinary-only allocation and next-goal cost frontier show additional attainable outcomes, not price-list discounts. Close the loop with user-attested actual cash payment and an immutable calculated value receipt. Treat as a testable positioning hypothesis; measure realized outcomes, retention and time to first usable plan before claiming competitive advantage.
