@@ -1,0 +1,1 @@
+create index voucher_checks_offer_owner_idx on public.offer_voucher_checks(offer_id,user_id);
