@@ -4,7 +4,7 @@ import {safeUrl} from './value.ts';
 import type {SavedAsset} from './verified.ts';
 export function voucherTargets(assets:SavedAsset[],now=Date.now()){
  const result:{assetId:string;name:string;domains:string[];face:number;cost:number;terms:string}[]=[];
- for(const a of assets){if(Date.parse(a.expires_at)<=now||a.face<=a.cost||!safeUrl(a.terms_url))continue;
+ for(const a of assets){if(a.used_at||Date.parse(a.expires_at)<=now||a.face<=a.cost||!safeUrl(a.terms_url))continue;
  const names=[a.merchant,...(a.eligible_merchants||'').split(/[;,\n]+/)].map(n=>n.trim()).filter(Boolean);
  const domains=retailerDomains.filter(d=>names.some(n=>merchantMatch(n,'https://'+d)));
  if(domains.length)result.push({assetId:a.id,name:a.merchant,domains,face:a.face,cost:a.cost,terms:a.terms_url});
