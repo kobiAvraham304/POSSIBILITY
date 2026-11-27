@@ -49,7 +49,13 @@ export function analyze(goal:Goal,runs:Run[],all:Source[],assets:Resource[],now=
  if(previous&&latest){const old=all.filter(e=>e.job_id===previous.id);for(const x of usable){const p=old.find(e=>e.url===x.source.url);if(!p||validPrices(p).length!==1||x.prices.length!==1)continue;const before=validPrices(p)[0],after=x.prices[0];if(after<before)push({id:goal.id+'-change-'+x.source.id,kind:'change',title:'אזכור מחיר ירד במקור שנבדק שוב',detail:'אותו קישור הזכיר מחיר נמוך יותר; ייתכן שמדובר בתנאים שונים. יש לאמת באתר.',priority:85,amount:before-after,sourceId:x.source.id});}}
  if(!goal.watch&&goal.consent&&goal.state==='active'&&Date.parse(goal.expires_at)>now)push({id:goal.id+'-watch',kind:'watch',title:'אפשר לתת למערכת להמשיך לבדוק עבורך',detail:'הפעל מעקב יומי עד מועד התפוגה של הרצון. עדכונים יופיעו כשיימצאו מקורות או אזכורי מחיר חדשים.',priority:25});
  if(current.length&&!out.some(o=>o.kind==='voucher'||o.kind==='budget'||o.kind==='change'))push({id:goal.id+'-source',kind:'verify',title:'השלב הבא: אימות ההצעה',detail:'בדוק את המקור המתאים ביותר, ואז השווה מחיר סופי מול שוברים זכאים. לא כל אזכור הוא מחיר המוצר.',priority:35,sourceId:current[0].source.id});
- return {ranked:current,opportunities:out.sort((a,b)=>b.priority-a.priority),budget};
+ // Only single-amount, strongly text-matched, fresh sources enter the scenario.
+ const comparable=usable.filter(x=>x.match.level==='strong'&&x.prices.length===1).sort((a,b)=>a.prices[0]-b.prices[0]);
+ const baseline=comparable[0]||null;
+ let route: {sourceId:string;merchant:string;price:number;face:number;cost:number;total:number;delta:number;assetId:string}|null=null;
+ if(baseline){for(const x of comparable)for(const a of live){if(!merchantMatch(a.merchant,x.source.url)||a.face>x.prices[0])continue;const total=x.prices[0]-a.face+a.cost;const delta=baseline.prices[0]-total;if(delta>0&&(!route||total<route.total))route={sourceId:x.source.id,merchant:a.merchant,price:x.prices[0],face:a.face,cost:a.cost,total,delta,assetId:a.id}}}
+ const baselineHint=baseline?{sourceId:baseline.source.id,price:baseline.prices[0]}:null;
+ return {ranked:current,opportunities:out.sort((a,b)=>b.priority-a.priority),budget,baselineHint,route,comparableCount:comparable.length};
 }
 export function discover(goals:Goal[],runs:Run[],sources:Source[],assets:Resource[],now=Date.now()){
  const out=goals.filter(g=>g.state==='active'&&Date.parse(g.expires_at)>now).flatMap(g=>analyze(g,runs,sources,assets,now).opportunities);
