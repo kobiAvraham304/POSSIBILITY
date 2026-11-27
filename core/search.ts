@@ -1,6 +1,7 @@
 import {safeUrl} from './value.ts';
 import {interpret,rankSource} from './intelligence.ts';
-export type Evidence={title:string;url:string;snippet:string;retrieved_at:string;provider:string;price_candidates:number[]};
+import {inspectSource,queryWithRequirements,type Inspection} from './trust.ts';
+export type Evidence={title:string;url:string;snippet:string;retrieved_at:string;provider:string;price_candidates:number[];inspection?:Inspection};
 export interface SearchProvider{search(query:string):Promise<Evidence[]>}
 export function priceCandidates(s:string):number[]{const found=new Set<number>();for(const m of s.matchAll(/(?:₪\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)|(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:₪|ש[״"']?ח|ILS))/gi)){const n=Math.round(Number((m[1]||m[2]).replaceAll(',',''))*100);if(Number.isSafeInteger(n)&&n>0&&n<=100000000)found.add(n)}return [...found]}
 export const clean=(s:unknown)=>typeof s==='string'?s.replace(/<[^>]*>/g,'').slice(0,1600):'';
@@ -17,7 +18,7 @@ export function normalizeTavily(results:unknown,now=new Date().toISOString()):Ev
 export class TavilyProvider implements SearchProvider{
  private key:string;private request:typeof fetch;
  constructor(key:string,request:typeof fetch=fetch){this.key=key;this.request=request}
- async search(query:string):Promise<Evidence[]>{
- if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:interpret(query).searchQuery,search_depth:'basic',max_results:8,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalizeTavily(data?.results).sort((a,b)=>rankSource(query,b).score-rankSource(query,a).score);
+ async search(query:string,requirements='',budget:number|null=interpret(query).budget):Promise<Evidence[]>{
+ if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:queryWithRequirements(query,requirements),search_depth:'basic',max_results:6,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:'text',include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();const rows=normalizeTavily(data?.results);const rawByUrl=new Map<string,unknown>((data.results as {url:string;raw_content?:unknown}[]).filter(x=>x&&typeof x.url==='string').map(x=>[x.url,x.raw_content]));return rows.map(row=>({...row,inspection:inspectSource(query,requirements,budget,row,rawByUrl.get(row.url))})).sort((a,b)=>Number(b.inspection.status==='matched')-Number(a.inspection.status==='matched')||rankSource(query,b).score-rankSource(query,a).score);
  }
 }
