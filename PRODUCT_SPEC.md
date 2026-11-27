@@ -1,0 +1,13 @@
+# POSSIBILITY — independent product / MVP 0.1
+Less effort. More possibilities. First market: planned purchases in Israel, ILS only. User shares one precise product and optional budget; approves sending a query to the search provider; may opt in to daily checking for 30 days. No cross-domain recommendations or fictional marketplace.
+
+## Experience
+- Today: capture a purchase goal, notices of new search evidence, self-reported realized savings.
+- In progress: saved goals, real queue state, source links and retrieval timestamps, manually confirmed offers, voucher terms and net comparison, pause/resume/delete.
+- Discover: new sources from existing watched goals only; proactive independent discovery is not implemented.
+- Profile: user-entered personal vouchers, cost/opportunity cost, expiry and terms, outcomes, logout/privacy explanation.
+
+The system distinguishes search snippets (unconfirmed), user-attested offers and eligibility, deterministic potential savings, and self-reported achieved value. No automatic verification claims. No checkout, subscription, or personal-data integrations.
+
+## Validation hypothesis
+For a completed journey, compare the best ordinary offer for the same model and terms including shipping with the best eligible single-voucher combination. Track count of genuine positive deltas, subsequent redemption, time spent, research cost and false positive rate. The baseline covers confirmed offers entered by the user, not the whole market. Never equate potential savings with actual realized savings. Goal: evaluate 20 real purchases with opt-in users before extending to other domains.

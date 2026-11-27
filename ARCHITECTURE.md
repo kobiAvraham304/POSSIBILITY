@@ -1,0 +1,14 @@
+# Architecture
+React + TypeScript + Vite + Motion; Supabase Auth and Postgres; Netlify Functions. No reuse of existing systems. `src/main.tsx` is the UI, `core/value.ts` deterministic compiler, `core/search.ts` the search provider boundary, `netlify/functions/enqueue.mts` authenticated admission, `worker.mts` scheduled worker, SQL migration defines ownership and queue.
+
+## Research path
+Auth access token validated by Supabase server. Intent owner derived from verified identity, never accepted from client. Postgres advisory lock serializes admissions; separate usage ledger prevents intent deletion from resetting quota (account deletion still needs abuse review); one pending job per intent; max 3/user and 20/global per rolling day. Five-minute scheduled worker claims one job atomically using SKIP LOCKED. It checks consent, active state, expiry; calls Brave Web Search once with a 12s network timeout, normalizes at most ten HTTPS evidence records, commits result and new-source notice in a single RPC. Stalled jobs marked failed after 5 min; failures are explicit; manual retry allowed within limits. No unlimited retries; no retry backoff implemented. Scheduled runner is disabled unless RESEARCH_ENABLED=true and a key exists. No live execution proven.
+
+## Evidence and compiler
+Brave response snippet prices are heuristic candidates only. No direct URL fetch; no SSRF surface from source URL on the server. User manually confirms same model, total price, warranty, stock, shipping and voucher eligibility. Compiler selects lowest confirmed ordinary offer and evaluates each single eligible voucher against offers at its merchant. All amounts integer agorot. Reject stale/expired/mismatched/unsafe/unknown offers and vouchers. Result currently calculated client-side from user-attested input and not persisted as a verified result; outcomes are explicitly self-reported.
+
+## Security boundaries
+RLS on all exposed tables, ownership enforced, column grants prevent ownership/status mutation, service-only queue RPCs, source content rendered as text, links restricted to HTTPS; external data never executed as instructions. Server secrets in runtime env only, browser uses publishable key. Session token kept in sessionStorage, not localStorage; PWA service worker does not cache private content. Auth/session lifecycle, SQL and grants, admin role, abuse limits, retention and deletion need live tests. No uploads/storage bucket/admin page yet. `noindex` is not access protection. Deploy private preview first if available; do not publish without approval.
+
+## Cost controls
+Hard admission cap; one search per job. `request_count` records attempted calls, timestamps approximate runtime. No measured provider billing or token costs; no AI API integrated yet. Enable provider only after pricing and source retention terms are accepted. No AI-generated or fabricated evidence.
