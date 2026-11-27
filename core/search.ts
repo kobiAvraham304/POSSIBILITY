@@ -14,7 +14,8 @@ export function normalizeTavily(results:unknown,now=new Date().toISOString()):Ev
  return [...map.values()].slice(0,10);
 }
 export class TavilyProvider implements SearchProvider{
- constructor(private key:string,private request:typeof fetch=fetch){}
+ private key:string;private request:typeof fetch;
+ constructor(key:string,request:typeof fetch=fetch){this.key=key;this.request=request}
  async search(query:string):Promise<Evidence[]>{
  if(!this.key)throw new Error('provider_unconfigured');const r=await this.request('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:query.slice(0,300)+' מחיר ישראל',search_depth:'basic',max_results:8,topic:'general',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,safe_search:true}),signal:AbortSignal.timeout(12000),redirect:'error'});if(!r.ok)throw new Error('provider_http_'+r.status);const data=await r.json();return normalizeTavily(data?.results);
  }
