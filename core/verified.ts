@@ -1,5 +1,5 @@
 import {compile,safeUrl,type Offer,type Voucher} from './value.ts';
-export type SavedOffer={id:string;intent_id:string;product:string;merchant:string;price:number;shipping:number;url:string;checked_at:string};
+export type SavedOffer={id:string;intent_id:string;product:string;requirements?:string;merchant:string;price:number;shipping:number;url:string;checked_at:string};
 export type SavedCheck={offer_id:string;asset_id:string;checked_at:string};
 export type SavedAsset={id:string;merchant:string;face:number;cost:number;terms_url:string;expires_at:string};
 export const dayMs=86400000;
