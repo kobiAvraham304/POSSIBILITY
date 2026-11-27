@@ -12,3 +12,6 @@ Authenticate CLI interactively; link the newly created `possibility-app` site (I
 
 ## Docs
 PRODUCT_SPEC.md, ARCHITECTURE.md, DECISIONS.md, ACCEPTANCE_TESTS.md, EXECUTION_STATE.md, TEST_RESULTS.txt.
+
+## Verified purchase journey
+After applying migrations in timestamp order, use npm test and npm run build (Netlify build gate runs both). Search results are hints; open source, confirm exact product/terms/price/shipping, save offer, then confirm a voucher only for that offer. Reopening the goal restores stored quotes/checks. Quotes expire after 24 hours for calculation. Research remains subject to existing per-user/system caps. Do not commit environment secrets. Production is independently deployed by Netlify from main; inspect Deploys before claiming a new release is live.
