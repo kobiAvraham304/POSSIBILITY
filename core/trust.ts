@@ -1,6 +1,6 @@
 import {interpret,rankSource,sourceDomain,tokens} from './intelligence.ts';
 import {safeUrl} from './value.ts';
-export type Inspection={status:'matched'|'unverified';reason:string;total:number|null;price:number|null;shipping:number|null;requirements:string;budget:number|null;checked_at:string;proof:string[]};
+export type Inspection={status:'matched'|'unverified';reason:string;total:number|null;price:number|null;shipping:number|null;requirements:string;budget:number|null;checked_at:string;proof:string[];conditions_passed?:boolean};
 export const retailerDomains=['ksp.co.il','ivory.co.il','payngo.co.il','bug.co.il','dynamica.co.il','idigital.co.il','shekem-electric.co.il','traklin.co.il','alm.co.il','lastprice.co.il','wallashops.co.il'];
 export function retailer(url:string){const d=sourceDomain(url);return safeUrl(url)&&retailerDomains.some(x=>d===x||d.endsWith('.'+x))}
 export function requirementsList(text:string){return text.split(/[;\n]+/).map(s=>s.trim()).filter(Boolean)}
@@ -40,7 +40,7 @@ export function inspectSource(query:string,requirements:string,budget:number|nul
  const shippingValues=[...new Set(lines.map(l=>l.replace(/[*_]/g,'').trim().match(shipRe)).filter((m):m is RegExpMatchArray=>!!m).map(asMoney))];
  if((!ship&&shippingValues.length!==1)||(ship&&shippingValues.some(n=>n!==0)))return reject('עלות משלוח אינה ברורה');
  const shipping=ship?0:shippingValues[0];const total=price+shipping;result.shipping=shipping;result.total=total;
- if(budget!==null&&total>budget)return reject('חורג מהתקציב כולל משלוח');
+
  const reqProof:string[]=[];if(requirementsList(requirements).length>8)return reject('יותר מדי תנאים לבדיקה אוטומטית');
  for(const req of requirementsList(requirements)){
   const reqNorm=normalized(req);if(!reqNorm||/^(?:לא|בלי|ללא|רק לא|no|not|without)\s/i.test(reqNorm))return reject('תנאי שלילי דורש אימות מפורש');
@@ -48,8 +48,8 @@ export function inspectSource(query:string,requirements:string,budget:number|nul
   if(!line)return reject('תנאי שלא נמצא במפורש: '+req);
   reqProof.push(line.slice(0,100));
  }
- result.status='matched';result.reason='דגם, מלאי, מחיר, משלוח ותנאים נמצאו בתוכן המקור';result.proof=[...new Set([proof[0],stock.slice(0,100),ship?.slice(0,100)||lines.find(l=>shipRe.test(l))?.slice(0,100)||'',...reqProof])].slice(0,10);
- return result;
+ result.conditions_passed=true;result.reason='דגם, מלאי, מחיר, משלוח ותנאים נמצאו בתוכן המקור';result.proof=[...new Set([proof[0],stock.slice(0,100),ship?.slice(0,100)||lines.find(l=>shipRe.test(l))?.slice(0,100)||'',...reqProof])].slice(0,10);
+ if(budget!==null&&total>budget){result.reason='חורג מהתקציב כולל משלוח';return result;}result.status='matched';return result;
 }
 export function bestInspected<T extends {url:string;inspection?:Inspection|null}>(rows:T[],requirements:string,budget:number|null,now=Date.now()){
  return rows.filter(r=>{const i=r.inspection;return !!i&&i.status==='matched'&&retailer(r.url)&&i.requirements===normReq(requirements)&&i.budget===budget&&i.total!==null&&i.total>0&&(budget===null||i.total<=budget)&&Number.isFinite(Date.parse(i.checked_at))&&Date.parse(i.checked_at)<=now&&now-Date.parse(i.checked_at)<86400000}).sort((a,b)=>a.inspection!.total!-b.inspection!.total!);
