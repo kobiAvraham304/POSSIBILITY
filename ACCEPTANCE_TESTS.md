@@ -12,3 +12,6 @@
 
 ## Not implemented or not run
 Full dependency install/lockfile and React build (registry DNS unavailable); real deployment, UI screenshots, Playwright/visual/mobile/install tests; live search and costs; page-level autonomous verification, AI API, semantic discovery, multiple compatible vouchers, automatic opportunity persistence and comparison, bounded retry/backoff, private file uploads, admin monitoring UI, English localization, push notifications. No production-ready claim.
+
+## Release 0.3
+Automated tests: exact example 300000-50000+35000=285000 agorot; delta 15000; other offer's voucher check cannot confer eligibility; expired offers/assets excluded; stronger ordinary baseline wins; shipping included. Live SQL rollback test: authenticated owner inserts quote and check, another claim cannot select either or insert a check; rolled back without test rows. Check both production build and real browser journey before marking complete. Actual live evidence count: 16 across two completed jobs. Browser reload, verified voucher flow, E2E auth/reset and install remain unverified.
