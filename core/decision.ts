@@ -2,6 +2,7 @@ import {rankSource,sourceDomain} from './intelligence.ts';
 import {safeUrl} from './value.ts';
 import type {Inspection} from './trust.ts';
 export function domainPlan(query:string){return /מלונ|מלון|חופש[הת]|נופש|טיס[הת]|hotel|flight|vacation|booking|בודפשט|אילת.*לילה/i.test(query)?'travel':'retail'}
+export function redactSearchText(value:string){return value.replace(/https?:\/\/\S+/gi,' ').replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,' ').replace(/(?:\+972[- ]?|0)5\d[- ]?\d{3}[- ]?\d{4}/g,' ').replace(/\s+/g,' ').trim()}
 export const travelDomains=['booking.com','agoda.com','danhotels.co.il','issta.co.il','hotels.co.il','kayak.com'];
 type Row={id:string;title:string;url:string;snippet:string;inspection?:Inspection|null};
 export function nextSteps(query:string,rows:Row[]){
