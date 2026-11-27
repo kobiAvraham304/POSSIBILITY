@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {domainPlan,nextSteps,observedDelta} from '../core/decision.ts';
+test('travel intent routes away from retail and provides real source links only',()=>{assert.equal(domainPlan('מלון בבודפשט'),'travel');assert.equal(domainPlan('אייפון 17'),'retail');const a=nextSteps('מלון בבודפשט',[{id:'1',title:'Budapest hotel',url:'https://www.booking.com/hotel/test',snippet:''},{id:'2',title:'test',url:'javascript:alert(1)',snippet:''}]);assert.equal(a.length,1);assert.equal(a[0].domain,'booking.com')});
+test('no invented delta or comparison for missing checked prices',()=>{assert.equal(observedDelta([]),null);assert.equal(observedDelta([{title:'item',url:'https://ksp.co.il/item',inspection:null}]),null)});
