@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {compareVerified,canCheck} from '../core/verified.ts';
+const now=Date.parse('2026-11-27T20:00:00Z'),product='exact model';
+const o={id:'o',intent_id:'g',product,merchant:'Store',price:300000,shipping:0,url:'https://example.test/product',checked_at:'2026-11-27T19:00:00Z'};
+const a={id:'a',merchant:'Store',face:50000,cost:35000,terms_url:'https://example.test/terms',expires_at:'2026-11-28T20:00:00Z'};
+const c={offer_id:'o',asset_id:'a',checked_at:'2026-11-27T19:10:00Z'};
+test('verified example 3000-500+350=2850, delta 150',()=>{const r=compareVerified(product,[o],[c],[a],now);assert.equal(r.best?.total,285000);assert.equal(r.delta,15000)});
+test('no global voucher eligibility: check must belong to exact offer',()=>{assert.equal(compareVerified(product,[o],[{...c,offer_id:'other'}],[a],now).delta,0);assert.equal(compareVerified(product,[o],[],[a],now).delta,0)});
+test('best normal alternative defeats expensive voucher route',()=>{const other={...o,id:'b',merchant:'Other',price:270000};assert.equal(compareVerified(product,[o,other],[c],[a],now).delta,0)});
+test('expired quote and asset never contribute',()=>{assert.equal(compareVerified(product,[{...o,checked_at:'2026-11-25'}],[c],[a],now).baseline,null);assert.equal(compareVerified(product,[o],[c],[{...a,expires_at:'2026-11-25'}],now).delta,0)});
+test('no eligibility for insufficient face coverage, merchant mismatch or different product',()=>{assert.ok(canCheck(o,a,product,now));assert.ok(!canCheck(o,{...a,face:400000},product,now));assert.ok(!canCheck(o,{...a,merchant:'Other'},product,now));assert.ok(!canCheck(o,a,'other model',now))});
+test('shipping is included in verified baseline',()=>{const r=compareVerified(product,[{...o,shipping:3000}],[c],[a],now);assert.equal(r.best?.total,288000);assert.equal(r.delta,15000)});
