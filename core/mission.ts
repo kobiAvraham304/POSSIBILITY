@@ -14,10 +14,11 @@ export function missionFor(g:MissionGoal,jobs:MissionJob[],evidence:MissionEvide
  const rows=job?.status==='done'?evidence.filter(e=>e.job_id===job.id&&e.intent_id===g.id):[];
  const base={goal:g,sourceCount:rows.length};
  const make=(m:Omit<Mission,'goal'|'sourceCount'>)=>({...base,...m});
+ if(g.state!=='active'||Date.parse(g.expires_at)<=now)return make({kind:'review',title:'היעד אינו פעיל',detail:'אפשר להפעיל מחדש את המעקב או לעדכן את מועד הסיום.',priority:0});
  if(job?.status==='queued'||job?.status==='running')return make({kind:'running',title:'המחקר בטיפול',detail:'נבדוק מקורות ונחזור עם פעולה שמתאימה ליעד שלך.',priority:35});
  if(!g.consent)return make({kind:'permission',title:'נדרש אישור להתחיל',detail:'הרצון נשמר. אשר מחקר חיצוני כדי שנוכל לחפש עבורך.',priority:25});
  if(!job||job.status!=='done')return make({kind:'research',title:'צריך בדיקה חדשה',detail:job?'הבדיקה האחרונה לא הושלמה. אפשר לנסות שוב.':'הגדרנו יעד; טרם התקבל מחקר.',priority:45});
- if(domainPlan(g.query)==='travel')return make({kind:'travel',title:'להשלים מחיר וזמינות לתאריכים',detail:'נמצאו מקורות לחופשה, אך אין חיבור למחירי הזמנות חיים. נדרש מחיר כולל להרכב ולתאריכים.',priority:50});
+ if(domainPlan(g.query)==='travel')return make({kind:'travel',title:'להשלים מחיר וזמינות לתאריכים',detail:rows.length?'נמצאו מקורות לחופשה, אך אין חיבור למחירי הזמנות חיים. נדרש מחיר כולל להרכב ולתאריכים.':'לא נמצאו מקורות מתאימים לחופשה. אין כרגע חיבור למחירי הזמנות חיים.',priority:50});
  const checked=rows.filter(r=>fresh(r,g,now)).sort((a,b)=>a.inspection!.total!-b.inspection!.total!);
  const baseline=checked[0];const cap=g.budget;const target=g.target_price??cap;const threshold=target===null?cap:cap===null?target:Math.min(target,cap);
  const normal=checked.find(r=>(cap===null||r.inspection!.total!<=cap)&&(threshold===null||r.inspection!.total!<=threshold));
