@@ -15,3 +15,6 @@ Full dependency install/lockfile and React build (registry DNS unavailable); rea
 
 ## Release 0.3
 Automated tests: exact example 300000-50000+35000=285000 agorot; delta 15000; other offer's voucher check cannot confer eligibility; expired offers/assets excluded; stronger ordinary baseline wins; shipping included. Live SQL rollback test: authenticated owner inserts quote and check, another claim cannot select either or insert a check; rolled back without test rows. Check both production build and real browser journey before marking complete. Actual live evidence count: 16 across two completed jobs. Browser reload, verified voucher flow, E2E auth/reset and install remain unverified.
+
+## 0.5
+Unit tests for no double-spend voucher portfolio, optimal allocation, expired/over-budget/unchecked/changed-condition exclusion, target gap, trusted push host validation. SQL rollback integration test verified eligible target delivery claimed once, second claim returns zero; client lacks key/read/claim privileges. This is not physical-device push testing. Check actual mobile install and permission, send test, then real qualifying watch event before declaring push verified.
