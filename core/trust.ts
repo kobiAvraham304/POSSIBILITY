@@ -1,7 +1,7 @@
 import {interpret,rankSource,sourceDomain,tokens} from './intelligence.ts';
 import {safeUrl} from './value.ts';
 export type Inspection={status:'matched'|'unverified';reason:string;total:number|null;price:number|null;shipping:number|null;requirements:string;budget:number|null;checked_at:string;proof:string[]};
-const retailerDomains=['ksp.co.il','ivory.co.il','payngo.co.il','bug.co.il','dynamica.co.il','idigital.co.il','shekem-electric.co.il','traklin.co.il','alm.co.il','lastprice.co.il','wallashops.co.il'];
+export const retailerDomains=['ksp.co.il','ivory.co.il','payngo.co.il','bug.co.il','dynamica.co.il','idigital.co.il','shekem-electric.co.il','traklin.co.il','alm.co.il','lastprice.co.il','wallashops.co.il'];
 export function retailer(url:string){const d=sourceDomain(url);return safeUrl(url)&&retailerDomains.some(x=>d===x||d.endsWith('.'+x))}
 export function requirementsList(text:string){return text.split(/[;\n]+/).map(s=>s.trim()).filter(Boolean)}
 const normalized=(s:string)=>tokens(s).join(' ');
