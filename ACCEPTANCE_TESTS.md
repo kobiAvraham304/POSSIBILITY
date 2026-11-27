@@ -18,3 +18,6 @@ Automated tests: exact example 300000-50000+35000=285000 agorot; delta 15000; ot
 
 ## 0.5
 Unit tests for no double-spend voucher portfolio, optimal allocation, expired/over-budget/unchecked/changed-condition exclusion, target gap, trusted push host validation. SQL rollback integration test verified eligible target delivery claimed once, second claim returns zero; client lacks key/read/claim privileges. This is not physical-device push testing. Check actual mobile install and permission, send test, then real qualifying watch event before declaring push verified.
+
+## 0.8
+Simulated optimizer: two 3000 ILS goals, one 500 ILS voucher with 350 ILS economic cost, shared budget 5850 ILS. Ordinary-only plan can fund one; optimized plan can fund two. At 5800 ILS, exact next threshold is 5850. Reject spent, unapproved, stale and changed-condition routes. SQL rollback integration: confirm transaction, derive 150 ILS delta, mark voucher consumed, block reuse, isolate receipt. No live purchase or cash saved verified.
