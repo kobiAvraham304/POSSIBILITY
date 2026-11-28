@@ -24,3 +24,6 @@ Simulated optimizer: two 3000 ILS goals, one 500 ILS voucher with 350 ILS econom
 
 ## 0.9
 SQL rollback integration: 2 goals with confirmed 3000+2000 ILS baseline, hidden 4500 target, synthetic 4400 quote. Public payload excludes owner, goals, target and baseline; owner can read quote, another identity cannot; duplicate URL rejected; changed requirement revokes link and subsequent quote. Local Node four tests pass for quote comparison, expiry, target hints and input/link validation. No live supplier response or deployed E2E test.
+
+## 0.10
+Four passing local core tests: Israeli deadline/time zone, six eligible historical tax-year windows as of review, source freshness, user-reported allocation, invalid amounts. Rollback integration: owner progress, cross-owner read/update isolation and invalid monetary states. Physical device, full build and actual official filing/recovery not tested.
