@@ -19,3 +19,6 @@ https://www.gov.il/he/pages/data_security_guide?chapterIndex=17
 https://main.knesset.gov.il/APPS/legislation/main/laws/2000234
 https://www.gov.il/he/pages/website_accessibility
 https://www.gov.il/he/pages/declaration_website_accessibility
+
+## CREATE addition
+Owner explicitly approves public brief for bearer-link recipients; no user identity or reservation price disclosed by API. Quotes are retained for owner until deletion; recipients can submit without account, seller identity unverified. Need external support/contact, retention policy, moderation, abuse controls and legal review before expanding beyond invited test users.
