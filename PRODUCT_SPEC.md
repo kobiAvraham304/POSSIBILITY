@@ -20,3 +20,6 @@ Radar tracks explicit price targets, alerts on source-checked matches, and alloc
 
 ## 0.8 differentiation hypothesis
 Possibility Plan operates across multiple goals and finite personal resources, maximizing number of chosen goals under a shared economic budget, then minimizing spend. A counterfactual ordinary-only allocation and next-goal cost frontier show additional attainable outcomes, not price-list discounts. Close the loop with user-attested actual cash payment and an immutable calculated value receipt. Treat as a testable positioning hypothesis; measure realized outcomes, retention and time to first usable plan before claiming competitive advantage.
+
+## 0.9 CREATE: differentiated value hypothesis
+Combine personal goals, private target, approved baseline, buyer-initiated bundled demand and seller quotes. Measure new offers attributable to requests, comparable price improvements and realized outcomes. Reverse marketplaces already exist; differentiation is an unproven integration hypothesis, not market uniqueness. No fabricated merchant participation. Initial private invitation only, no open marketplace.
