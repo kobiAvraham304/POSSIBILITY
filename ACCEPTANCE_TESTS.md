@@ -21,3 +21,6 @@ Unit tests for no double-spend voucher portfolio, optimal allocation, expired/ov
 
 ## 0.8
 Simulated optimizer: two 3000 ILS goals, one 500 ILS voucher with 350 ILS economic cost, shared budget 5850 ILS. Ordinary-only plan can fund one; optimized plan can fund two. At 5800 ILS, exact next threshold is 5850. Reject spent, unapproved, stale and changed-condition routes. SQL rollback integration: confirm transaction, derive 150 ILS delta, mark voucher consumed, block reuse, isolate receipt. No live purchase or cash saved verified.
+
+## 0.9
+SQL rollback integration: 2 goals with confirmed 3000+2000 ILS baseline, hidden 4500 target, synthetic 4400 quote. Public payload excludes owner, goals, target and baseline; owner can read quote, another identity cannot; duplicate URL rejected; changed requirement revokes link and subsequent quote. Local Node four tests pass for quote comparison, expiry, target hints and input/link validation. No live supplier response or deployed E2E test.
