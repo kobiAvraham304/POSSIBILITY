@@ -23,3 +23,6 @@ Possibility Plan operates across multiple goals and finite personal resources, m
 
 ## 0.9 CREATE: differentiated value hypothesis
 Combine personal goals, private target, approved baseline, buyer-initiated bundled demand and seller quotes. Measure new offers attributable to requests, comparable price improvements and realized outcomes. Reverse marketplaces already exist; differentiation is an unproven integration hypothesis, not market uniqueness. No fabricated merchant participation. Initial private invitation only, no open marketplace.
+
+## Reclaim experiment
+Test a narrow consumer loop: discover a plausible resource based on an explicitly selected situation, complete official steps, record a real outcome and earmark recovered funds to a goal. Do not count already-owned funds as new savings or inferred entitlements as income. Competitor rights engines already exist; goal linkage and completion is a hypothesis requiring user testing. Measure first completed action, actual reported recovery, cost to assist, and return visits; no claim of unique market position.
