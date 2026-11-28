@@ -14,6 +14,8 @@ export function separatePurchase(ids:string[],goals:PlanGoal[],offers:SavedOffer
 }
 export function decideBasket(r:DealRequest,q:DealQuote,alternatives:NonNullable<ReturnType<typeof basketAlternatives>>,confirmed:boolean,now=Date.now()){
  if(!confirmed||q.user_id!==r.user_id||!quoteDecision(r,q,now))return null;
+ const exact=(choices:{goalId:string}[])=>choices.length===r.goal_ids.length&&new Set(choices.map(c=>c.goalId)).size===r.goal_ids.length&&r.goal_ids.every(id=>choices.some(c=>c.goalId===id));
+ if(!exact(alternatives.personal.choices)||!exact(alternatives.ordinary.choices))return null;
  const personal=alternatives.personal.total,ordinary=alternatives.ordinary.total;
  const best=Math.min(personal,q.total);const winner=q.total<personal?'supplier':q.total>personal?'personal':'tie';
  return {winner,best,ordinary,personal,supplier:q.total,benefit:ordinary-best,spread:Math.abs(personal-q.total),targetGap:r.private_target===null?null:Math.max(0,best-r.private_target),supplierThreshold:personal,limited:alternatives.limited};
