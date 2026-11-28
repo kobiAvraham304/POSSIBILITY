@@ -24,3 +24,6 @@ Open Discovery > Possibility Plan, select goals, set shared economic budget and 
 
 ## Create private request
 Open Discovery > POSSIBILITY CREATE, select one to four goals, write and approve a shareable brief, optionally set a private price target. Save and copy the link immediately. Share only with intended recipients; anyone holding it can read and respond until it expires or closes. Quotes are externally submitted, not verified. The owner can review, close or delete. For one item, confirm exact price, shipping and conditions in the normal quote flow. Bundle quotes require itemized prices. Do not enable broad distribution without compliance and abuse review.
+
+## Reclaim
+Discovery > Reclaim. Choose a relevant situation and year, save a path, use official links, mark actual steps and record received money only when it arrives. Choose a goal to earmark the funds; this does not move money or change budgets. Catalog requires review after 90 days. No credentials or tax documents should be entered. Deadline cue appears in home for saved incomplete paths, not a push reminder.

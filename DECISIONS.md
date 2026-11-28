@@ -9,3 +9,6 @@
 
 ## Release 0.3 decisions
 Reuse the isolated infrastructure created for this brief; no duplicate projects, no unrelated system changes. Replace the purple interface with warm editorial paper/ink/cobalt. Favor verified, persistent offers over unverified snippet-price predictions. Eligibility is per transaction rather than per voucher globally. User-attested evidence is distinct from independently verified retailer terms. AI API and paid tools remain disabled pending approval and credentials.
+
+## 0.10
+Use a small source-reviewed Israeli catalog and explicit user choices rather than another free-form chatbot. No tax eligibility decision, automated filing or banking connection. Keep source branch until full build can run; Netlify account credits exhausted. No spending authorization inferred.
