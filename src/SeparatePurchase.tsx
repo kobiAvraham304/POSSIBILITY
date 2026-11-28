@@ -1,48 +1,25 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import {motion,AnimatePresence} from 'motion/react';
 import type {SupabaseClient} from '@supabase/supabase-js';
-import {separatePurchase} from '../core/separate.ts';
-import {quoteDecision, type DealRequest, type DealQuote} from '../core/create.ts';
+import {basketAlternatives,decideBasket} from '../core/separate.ts';
+import {quoteDecision,type DealRequest,type DealQuote} from '../core/create.ts';
 import type {PlanGoal} from '../core/portfolio.ts';
-import type {SavedAsset, SavedCheck, SavedOffer} from '../core/verified.ts';
-
-const money = (value:number) => (value / 100).toLocaleString('he-IL', {style:'currency', currency:'ILS'});
-type Snapshot = {offers:SavedOffer[], checks:SavedCheck[], assets:SavedAsset[]};
-export function SeparatePurchase({db, owner, request, bids, goals}:{db:SupabaseClient, owner:string, request:DealRequest, bids:DealQuote[], goals:PlanGoal[]}) {
-  const [snapshot, setSnapshot] = useState<Snapshot|null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-  const [bidId, select] = useState('');
-  async function compare() {
-    setBusy(true);
-    setSnapshot(null);
-    setError(false);
-    select('');
-    try {
-      const [offers, checks, assets] = await Promise.all([
-        db.from('confirmed_offers').select('*').eq('user_id',owner).in('intent_id',request.goal_ids).order('checked_at',{ascending:false}).limit(200),
-        db.from('offer_voucher_checks').select('*').eq('user_id',owner).order('checked_at',{ascending:false}).limit(400),
-        db.from('personal_assets').select('*').eq('user_id',owner).is('used_at',null)
-      ]);
-      if (offers.error || checks.error || assets.error) throw Error();
-      setSnapshot({offers:offers.data, checks:checks.data, assets:assets.data});
-    } catch {setError(true)} finally {setBusy(false)}
-  }
-  const plan = snapshot && separatePurchase(request.goal_ids, goals, snapshot.offers, snapshot.checks, snapshot.assets);
-  const live = bids.filter(b => quoteDecision(request,b));
-  const bid = live.find(b => b.id === bidId);
-  const difference = plan && bid ? plan.total - bid.total : 0;
-  return <section className="lab-share">
-    <h3>חבילה מהספק או קנייה בנפרד?</h3>
-    <p>בדוק כמה יעלו אותם פריטים עם השוברים שכבר יש לך.</p>
-    <button className="link" disabled={busy} onClick={()=>void compare()}>{busy?'בודק מחירים ושוברים…':snapshot?'בדוק מחדש':'חשב את החלופה שלי'}</button>
-    {error && <p role="alert">טעינת המחירים נכשלה. אפשר לנסות שוב.</p>}
-    {snapshot && !plan && <p role="status">כדי להשוות את כל הבקשה נדרשת מטרה פעילה והצעת מחיר שאישרת ב־24 השעות האחרונות לכל פריט, באותו מפרט.</p>}
-    {plan && <><p>עלות קנייה בנפרד לפי החלופות שנבדקו <strong>{money(plan.total)}</strong></p>
-      <ul>{plan.choices.map(c=><li key={c.goalId}><a href={c.url} target="_blank" rel="noreferrer">{c.label} · {c.merchant}</a> · {money(c.total)} {c.assetName && <small>כולל עלות השובר של {c.assetName}</small>}</li>)}</ul>
-      {live.length>0 ? <label>לאחר בדיקת המפרט, האחריות והמשלוח, בחר הצעה עם תנאים זהים
-        <select value={bid?.id||''} onChange={e=>select(e.target.value)}><option value="">בחר הצעה להשוואה</option>{live.map(b=><option key={b.id} value={b.id}>{b.seller} · {money(b.total)}</option>)}</select>
-      </label> : <p>זה המחיר שספק צריך לשפר. כשתתקבל הצעה פעילה אפשר יהיה להשוות.</p>}
-      {bid && <p role="status"><strong>{difference>0?'החבילה זולה ב־'+money(difference):difference<0?'קנייה בנפרד זולה ב־'+money(-difference):'שתי הדרכים עולות אותו סכום'}</strong>{difference<0 && ' · כדי להשתוות לחלופה שלך, בקש מחיר כולל של '+money(plan.total)+' לכל המפרט.'}</p>}
-    </>}
-  </section>;
+import type {SavedAsset,SavedCheck,SavedOffer} from '../core/verified.ts';
+const money=(n:number)=>new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS',maximumFractionDigits:2}).format(n/100);
+type Snapshot={offers:SavedOffer[];checks:SavedCheck[];assets:SavedAsset[];loadedAt:number};
+export function SeparatePurchase({db,owner,request,bids,goals}:{db:SupabaseClient;owner:string;request:DealRequest;bids:DealQuote[];goals:PlanGoal[]}){
+ const [snapshot,S]=useState<Snapshot|null>(null),[busy,B]=useState(false),[error,E]=useState(false),[bidId,I]=useState(''),[confirmed,C]=useState(false),[now,N]=useState(Date.now());
+ useEffect(()=>{const timer=setInterval(()=>N(Date.now()),15000);return()=>clearInterval(timer)},[]);
+ useEffect(()=>{S(null);I('');C(false)},[owner,request.id]);
+ async function compare(){if(busy)return;B(true);S(null);E(false);I('');C(false);try{const [o,c,a]=await Promise.all([db.from('confirmed_offers').select('*').eq('user_id',owner).in('intent_id',request.goal_ids).order('checked_at',{ascending:false}).limit(200),db.from('offer_voucher_checks').select('*').eq('user_id',owner).order('checked_at',{ascending:false}).limit(400),db.from('personal_assets').select('*').eq('user_id',owner).is('used_at',null)]);if(o.error||c.error||a.error)throw Error();const t=Date.now();N(t);S({offers:o.data,checks:c.data,assets:a.data,loadedAt:t})}catch{E(true)}finally{B(false)}}
+ const stale=!!snapshot&&now-snapshot.loadedAt>300000;
+ const alternatives=snapshot&&!stale?basketAlternatives(request.goal_ids,goals,snapshot.offers,snapshot.checks,snapshot.assets,now):null;
+ const live=bids.filter(q=>quoteDecision(request,q,now)&&q.user_id===owner);
+ const bid=live.find(q=>q.id===bidId);const decision=alternatives&&bid?decideBasket(request,bid,alternatives,confirmed,now):null;
+ const missing=goals.filter(g=>request.goal_ids.includes(g.id)&&(!snapshot?.offers.some(o=>o.intent_id===g.id&&o.product===g.query&&(o.requirements||'')===(g.requirements||'')&&Date.parse(o.checked_at)<=now&&now-Date.parse(o.checked_at)<86400000)||g.state!=='active'||Date.parse(g.expires_at)<=now));
+ const max=Math.max(1,alternatives?.ordinary.total||0,alternatives?.personal.total||0,bid?.total||0);
+ return <section className="basket-compare"><div className="basket-heading"><small>THE PERSONAL BENCHMARK</small><h3>אל תקבל הצעה לפני שבדקת את הכוח שלך.</h3><p>שלוש דרכים לאותה רכישה: מחיר רגיל, שילוב אישי והצעת ספק. כל שובר נחשב פעם אחת.</p></div><motion.button className="primary" whileTap={{scale:.98}} disabled={busy} onClick={()=>void compare()}>{busy?'טוען מחירים ושוברים שאישרת…':snapshot?'רענן השוואה':'חשב את החלופה האישית'}</motion.button>{error&&<p role="alert">טעינת המחירים נכשלה. נסה שוב.</p>}{stale&&<p role="status">התמונה שנשמרה התיישנה. רענן לפני קבלת החלטה.</p>}
+ {snapshot&&!stale&&!alternatives&&<div className="basket-missing"><b>עדיין אין סל שלם להשוואה.</b><p>נדרש מחיר מאושר מהיממה האחרונה לכל פריט באותו מפרט.</p>{missing.map(g=><small key={g.id}>{g.query} — חסר מחיר מתאים או יעד פעיל</small>)}</div>}
+ {alternatives&&<motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}><div className="basket-rows">{[{label:'קנייה רגילה',value:alternatives.ordinary.total},{label:'החלופה האישית שלך',value:alternatives.personal.total},...(bid&&confirmed?[{label:'הצעת הספק',value:bid.total}]:[])].map((row,i)=><div key={row.label}><div className="basket-price"><span>{row.label}</span><b>{money(row.value)}</b></div><div className="basket-track"><motion.i className={'basket-bar b'+i} initial={false} animate={{width:row.value/max*100+'%'}}/></div></div>)}</div><details className="quiet-details"><summary>פירוט החלופה האישית</summary>{alternatives.personal.choices.map(c=><div className="basket-item" key={c.goalId}><a href={c.url} target="_blank" rel="noreferrer">{c.label} · {c.merchant}</a><b>{money(c.total)}</b>{c.assetName&&<small>כולל עלות השובר של {c.assetName}</small>}</div>)}</details><div className="basket-target"><small>המחיר שספק צריך לעבור</small><strong>{money(alternatives.personal.total)}</strong><p>מחיר זה נשאר אצלך. לא נשלח אוטומטית לספק.</p></div>{live.length?<><label>הצעת ספק לבדיקה<select value={bid?.id||''} onChange={e=>{I(e.target.value);C(false)}}><option value="">בחר הצעה</option>{live.map(q=><option key={q.id} value={q.id}>{q.seller} · {money(q.total)}</option>)}</select></label>{bid&&<label className="check"><input type="checkbox" checked={confirmed} onChange={e=>C(e.target.checked)}/> בדקתי שההצעה כוללת את כל הפריטים, הדגמים, הכמויות, האחריות, המסים והמשלוח באותם תנאים.</label>}</>:<p>טרם התקבלה הצעת ספק פעילה.</p>}
+ <AnimatePresence>{decision&&<motion.div className="basket-decision" key={bidId+decision.winner} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}><small>החלטה לפי המחירים והתנאים שאישרת</small><h4>{decision.winner==='supplier'?'הצעת הספק עדיפה':decision.winner==='personal'?'החלופה האישית עדיפה':'שני המסלולים שווים במחיר'}</h4><strong>{money(decision.best)}</strong><p>פער בין המסלולים: {money(decision.spread)}. יתרון מול קנייה רגילה: {money(decision.benefit)}.</p>{decision.targetGap!==null&&<p>{decision.targetGap>0?'נותר פער של '+money(decision.targetGap)+' מול יעד המחיר הפרטי.':'המחיר עומד ביעד הפרטי.'}</p>}<small>המחיר מבוסס על אישורי משתמש, לא על אימות מסחרי. אין התחייבות או רכישה.</small></motion.div>}</AnimatePresence>{alternatives.limited&&<small>החישוב מוגבל לעד שמונה שוברים, לכן ייתכן שיש חלופה נוספת.</small>}</motion.div>}</section>
 }
