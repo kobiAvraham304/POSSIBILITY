@@ -21,3 +21,6 @@ On iOS add the site to Home Screen and launch it; open profile > Smart notificat
 
 ## Shared plan and value receipts
 Open Discovery > Possibility Plan, select goals, set shared economic budget and save. It only counts fresh user-confirmed quotes and per-offer voucher checks. Each voucher is used at most once in a modeled plan. Complete a chosen deal under comparison, enter actual cash including fees/delivery and confirm use of the selected voucher; server computes value and retires goal and voucher. Apply migrations in order. A recorded receipt is user attestation, not banking verification.
+
+## Create private request
+Open Discovery > POSSIBILITY CREATE, select one to four goals, write and approve a shareable brief, optionally set a private price target. Save and copy the link immediately. Share only with intended recipients; anyone holding it can read and respond until it expires or closes. Quotes are externally submitted, not verified. The owner can review, close or delete. For one item, confirm exact price, shipping and conditions in the normal quote flow. Bundle quotes require itemized prices. Do not enable broad distribution without compliance and abuse review.
